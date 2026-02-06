@@ -5,16 +5,13 @@ import clsx from 'clsx';
 
 const Sidebar = ({ role = 'agent' }) => {
     const agentLinks = [
-        { to: '/agent/dashboard', icon: LayoutDashboard, label: 'Dashboard' },
-        { to: '/agent/chat', icon: MessageSquare, label: 'Live Chat' },
-        { to: '/agent/reports', icon: FileText, label: 'Reports' },
         { to: '/agent/therapy', icon: Heart, label: 'Therapy & Wellbeing' },
     ];
 
     const managerLinks = [
         { to: '/manager/dashboard', icon: LayoutDashboard, label: 'Overview' },
         { to: '/manager/reports', icon: ShieldAlert, label: 'Reports & Flags' },
-        { to: '/manager/agents', icon: Users, label: 'Agent Management' },
+        { to: '/manager/chat', icon: MessageSquare, label: 'Live Chat' },
     ];
 
     const links = role === 'manager' ? managerLinks : agentLinks;

@@ -23,6 +23,14 @@ export const MANAGER_STATS = {
     avgTeamStress: 42,
 };
 
+// Agent directory (used by manager overview)
+export const AGENTS = [
+    { id: 1, name: 'John Doe', status: 'Online', calls: 12, avgScore: 15, stress: 35 },
+    { id: 2, name: 'Jane Smith', status: 'In Call', calls: 8, avgScore: 12, stress: 42 },
+    { id: 3, name: 'Mike Johnson', status: 'Offline', calls: 15, avgScore: 25, stress: 65 },
+    { id: 4, name: 'Sarah Connor', status: 'Break', calls: 5, avgScore: 10, stress: 15 },
+];
+
 // Mock Conversations (for Reports)
 export const REPORTS_DATA = [
     {

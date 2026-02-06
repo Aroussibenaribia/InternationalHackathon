@@ -2,9 +2,13 @@ import React from 'react';
 import { Users, Phone, AlertTriangle, TrendingUp, MoreVertical } from 'lucide-react';
 import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, PieChart, Pie, Cell } from 'recharts';
 import StatCard from '../../components/common/StatCard';
-import { MANAGER_STATS } from '../../data/dummyData';
+import { MANAGER_STATS, AGENTS } from '../../data/dummyData';
+import { Link } from 'react-router-dom';
+import { useState } from 'react';
 
 const ManagerDashboard = () => {
+    const [selectedAgentId, setSelectedAgentId] = useState(null);
+
     // Mock Data for Charts
     const callVolumeData = [
         { time: '09:00', calls: 45 },
@@ -24,40 +28,70 @@ const ManagerDashboard = () => {
 
     return (
         <div className="space-y-6">
+            {/* Agent Filter + Quick Actions */}
+            <div className="flex items-center justify-between">
+                <div className="flex items-center space-x-3">
+                    <label className="text-sm text-slate-600">View overview for</label>
+                    <select
+                        value={selectedAgentId ?? ''}
+                        onChange={(e) => setSelectedAgentId(e.target.value ? Number(e.target.value) : null)}
+                        className="p-2 border border-slate-200 rounded"
+                    >
+                        <option value="">Team</option>
+                        {AGENTS.map((a) => (
+                            <option key={a.id} value={a.id}>{a.name}</option>
+                        ))}
+                    </select>
+                </div>
+
+                <div>
+                    <Link to="/manager/chat" className="px-3 py-2 bg-brand-600 text-white rounded-lg text-sm hover:bg-brand-700">Open Live Chat</Link>
+                </div>
+            </div>
             {/* Stats Row */}
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-                <StatCard
-                    title="Active Agents"
-                    value={MANAGER_STATS.activeAgents}
-                    icon={Users}
-                    color="blue"
-                    trend="neutral"
-                    trendValue="Full capacity"
-                />
-                <StatCard
-                    title="Total Calls Today"
-                    value={MANAGER_STATS.totalCallsToday}
-                    icon={Phone}
-                    color="green"
-                    trend="up"
-                    trendValue="15% vs yesterday"
-                />
-                <StatCard
-                    title="Flagged Incidents"
-                    value={MANAGER_STATS.totalFlags}
-                    icon={AlertTriangle}
-                    color="red"
-                    trend="down"
-                    trendValue="10% decrease"
-                />
-                <StatCard
-                    title="Avg Team Stress"
-                    value={`${MANAGER_STATS.avgTeamStress}%`}
-                    icon={TrendingUp}
-                    color="orange"
-                    trend="up"
-                    trendValue="Slight increase"
-                />
+                {(() => {
+                    const selectedAgent = AGENTS.find(a => a.id === selectedAgentId) || null;
+                    return (
+                        <>
+                            <StatCard
+                                title={selectedAgent ? 'Agent' : 'Active Agents'}
+                                value={selectedAgent ? selectedAgent.name : MANAGER_STATS.activeAgents}
+                                icon={Users}
+                                color="blue"
+                                trend="neutral"
+                                trendValue={selectedAgent ? (selectedAgent.status) : 'Full capacity'}
+                            />
+
+                            <StatCard
+                                title={selectedAgent ? 'Calls Today' : 'Total Calls Today'}
+                                value={selectedAgent ? selectedAgent.calls : MANAGER_STATS.totalCallsToday}
+                                icon={Phone}
+                                color="green"
+                                trend="up"
+                                trendValue={selectedAgent ? 'Individual' : '15% vs yesterday'}
+                            />
+
+                            <StatCard
+                                title={selectedAgent ? 'Avg. Toxicity' : 'Flagged Incidents'}
+                                value={selectedAgent ? `${selectedAgent.avgScore}%` : MANAGER_STATS.totalFlags}
+                                icon={AlertTriangle}
+                                color="red"
+                                trend="down"
+                                trendValue={selectedAgent ? 'Agent average' : '10% decrease'}
+                            />
+
+                            <StatCard
+                                title={selectedAgent ? 'Stress Level' : 'Avg Team Stress'}
+                                value={selectedAgent ? `${selectedAgent.stress}/100` : `${MANAGER_STATS.avgTeamStress}%`}
+                                icon={TrendingUp}
+                                color="orange"
+                                trend="up"
+                                trendValue={selectedAgent ? 'Personal' : 'Slight increase'}
+                            />
+                        </>
+                    )
+                })()}
             </div>
 
             {/* Charts Row */}
